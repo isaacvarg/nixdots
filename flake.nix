@@ -85,6 +85,15 @@
               ./bundles/home/productivity.nix
             ];
             my.ssh.onePasswordKeys = [ "nixos#latte" ];
+            wayland.windowManager.hyprland.extraConfig = ''
+              hl.monitor({
+                output   = "desc:Acer Technologies XZ322QU V3 24260EEA23W01",
+                mode     = "2560x1440@165",
+                position = "0x0",
+                scale    = 1,
+                bitdepth = 10,
+              })
+            '';
           };
         }
       ];
