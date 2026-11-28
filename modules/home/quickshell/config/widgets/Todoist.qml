@@ -17,6 +17,7 @@ Singleton {
 	property var view: today
 	property var filters: []
 	property var tasks: []
+	property alias showCount: state.showCount
 	property bool loading: false
 	property string error: ""
 
@@ -87,6 +88,23 @@ Singleton {
 	}
 
 	onReadyChanged: if (ready) { loadFilters(); refresh() }
+
+	IpcHandler {
+		target: "todoist"
+		function toggleCount(): void { root.showCount = !root.showCount }
+	}
+
+	FileView {
+		path: Quickshell.statePath("todoist.json")
+		printErrors: false
+		onAdapterUpdated: writeAdapter()
+		onLoadFailed: writeAdapter()
+
+		JsonAdapter {
+			id: state
+			property bool showCount: true
+		}
+	}
 
 	FileView {
 		id: tokenFile

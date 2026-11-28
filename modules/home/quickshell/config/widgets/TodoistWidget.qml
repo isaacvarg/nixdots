@@ -11,7 +11,7 @@ Chip {
 
 	IconLabel {
 		icon: "󰄲"
-		text: Todoist.tasks.length > 0 ? Todoist.tasks.length : ""
+		text: Todoist.showCount && Todoist.tasks.length > 0 ? Todoist.tasks.length : ""
 		color: root.active ? Theme.fgOnAccent
 			: Todoist.error !== "" ? Theme.fgMuted
 			: Theme.fg

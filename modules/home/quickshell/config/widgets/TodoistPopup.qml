@@ -6,7 +6,10 @@ PopupCard {
 	id: popup
 	cardWidth: Theme.todoistWidth
 
+	property bool picking: false
+
 	onVisibleChanged: {
+		picking = false
 		if (!visible) return
 		Todoist.refresh()
 		Todoist.loadFilters()
@@ -17,13 +20,31 @@ PopupCard {
 		Layout.fillWidth: true
 		spacing: Theme.spacingSmall
 
-		BarText { text: Todoist.view.name; font.bold: true; Layout.fillWidth: true }
+		Chip {
+			active: popup.picking
+			onClicked: popup.picking = !popup.picking
+			IconLabel {
+				icon: popup.picking ? "󰅃" : "󰅀"
+				text: Todoist.view.name
+				color: popup.picking ? Theme.fgOnAccent : Theme.fg
+			}
+		}
+
+		Item { Layout.fillWidth: true }
 
 		BarText {
 			visible: Todoist.loading || Todoist.error !== ""
 			text: Todoist.error !== "" ? Todoist.error : "…"
 			color: Todoist.error !== "" ? Theme.critical : Theme.fgMuted
 			small: true
+		}
+
+		Chip {
+			onClicked: Todoist.showCount = !Todoist.showCount
+			IconLabel {
+				icon: Todoist.showCount ? "󰈈" : "󰈉"
+				color: Todoist.showCount ? Theme.fg : Theme.fgMuted
+			}
 		}
 
 		Chip {
@@ -42,21 +63,20 @@ PopupCard {
 
 	Flow {
 		Layout.fillWidth: true
+		visible: popup.picking
 		spacing: Theme.spacingSmall
 
 		Repeater {
 			model: [Todoist.today].concat(Todoist.filters)
+				.filter(v => v.query !== Todoist.view.query)
 
 			delegate: Chip {
-				id: viewChip
 				required property var modelData
-				active: Todoist.view.query === modelData.query
-				onClicked: Todoist.select(modelData)
-				BarText {
-					text: modelData.name
-					small: true
-					color: viewChip.active ? Theme.fgOnAccent : Theme.fg
+				onClicked: {
+					Todoist.select(modelData)
+					popup.picking = false
 				}
+				BarText { text: modelData.name; small: true }
 			}
 		}
 	}
