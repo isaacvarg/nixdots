@@ -3,6 +3,7 @@
 {
   imports = [
       ./hardware-configuration.nix
+      ./disk-config.nix
       ../../bundles/nixos/common.nix
       ../../bundles/nixos/server.nix
       ../../modules/nixos/hermes.nix
