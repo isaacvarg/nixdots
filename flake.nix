@@ -128,6 +128,22 @@
               ./bundles/home/productivity.nix
             ];
             my.ssh.onePasswordKeys = [ "nixos#oolong" ];
+            wayland.windowManager.hyprland.extraConfig = ''
+              hl.monitor({
+                output   = "desc:LG Electronics LG HDR QHD 204NTSU89326",
+                mode     = "2560x1440@75",
+                position = "0x0",
+                scale    = 1,
+                bitdepth = 10,
+              })
+              hl.monitor({
+                output   = "desc:LG Electronics LG HDR QHD 112NTEPBX140",
+                mode     = "2560x1440@75",
+                position = "0x1440",
+                scale    = 1,
+                bitdepth = 10,
+              })
+            '';
           };
         }
       ];
