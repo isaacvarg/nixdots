@@ -41,12 +41,18 @@
       url = "github:liixini/skwd-wall/nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    hermes-agent = {
+      url = "github:NousResearch/hermes-agent";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
   
   outputs = { 
     self, 
     nixpkgs, 
-    home-manager, 
+    home-manager,
+    hermes-agent,
     lazyvim,
     llm-agents,
     nix-flatpak,
@@ -168,6 +174,29 @@
         home-manager.users.isaac.imports = [
           ./users/isaac.nix
           ./bundles/home/common.nix
+        ];
+      }
+    ];
+  };
+
+  # yerba-mate system == small server, runs hermes agent
+  nixosConfigurations.yerba-mate = nixpkgs.lib.nixosSystem {
+    system = "x86_64-linux";
+    specialArgs = { inherit hermes-agent; };
+
+    modules = [
+      ./systems/yerba-mate
+      home-manager.nixosModules.home-manager
+      {
+        home-manager.useGlobalPkgs = true;
+        home-manager.useUserPackages = true;
+        home-manager.backupFileExtension = "backup";
+        home-manager.extraSpecialArgs = { inherit lazyvim; };
+
+        home-manager.users.isaac.imports = [
+          ./users/isaac.nix
+          ./bundles/home/common.nix
+          ./bundles/home/server.nix
         ];
       }
     ];
