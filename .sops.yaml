@@ -5,6 +5,8 @@ keys:
 
   - &matcha age1zs83jjytuhv4nmv7zefqkvjgusdghmwqvhqduthu2fk2a3g8sawqajcfhc
 
+  - &yerba-mate age1p0wjwtt840hl7a7gjvray6y78qq59x8wsk5tskq6vx6z0enc4ccsmtnzcm
+
 
 creation_rules:
   - path_regex: ^secrets/latte\.yaml$
@@ -18,3 +20,11 @@ creation_rules:
       - age:
           - *isaac
           - *matcha
+
+  - path_regex: ^secrets/yerba-mate\.yaml$
+    key_groups:
+      - age:
+          - *isaac
+          - *yerba-mate
+
+

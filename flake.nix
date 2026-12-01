@@ -194,6 +194,7 @@
       ./systems/yerba-mate
       disko.nixosModules.disko
       home-manager.nixosModules.home-manager
+      sops-nix.nixosModules.sops
       {
         home-manager.useGlobalPkgs = true;
         home-manager.useUserPackages = true;

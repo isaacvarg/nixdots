@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 
 {
   imports = [
@@ -7,6 +7,7 @@
       ../../bundles/nixos/common.nix
       ../../bundles/nixos/server.nix
       ../../modules/nixos/hermes.nix
+      ../../modules/nixos/sops.nix
    ];
 
   boot.loader.systemd-boot.enable = true;
@@ -21,11 +22,19 @@
 
   programs.fish.enable = true;
 
+  users.mutableUsers = false;
+
+  sops.secrets."isaac/hashed-password" = {
+    sopsFile = ../../secrets/yerba-mate.yaml;
+    neededForUsers = true;
+  };
+
   users.users."isaac" = {
     isNormalUser = true;
     description = "isaac";
     extraGroups = [ "networkmanager" "wheel" ];
     shell = pkgs.fish;
+    hashedPasswordFile = config.sops.secrets."isaac/hashed-password".path;
   };
 
   system.stateVersion = "26.05";
