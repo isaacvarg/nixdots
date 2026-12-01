@@ -1,4 +1,4 @@
-{ config, hermes-agent, ... }:
+{ config, pkgs, hermes-agent, ... }:
 
 let
   cfg = config.services.hermes-agent;
@@ -13,6 +13,8 @@ in
     group = "users";
     createUser = false;
   };
+
+  environment.systemPackages = [ pkgs.python3 ];
 
   systemd.tmpfiles.rules = [
     "L /home/isaac/.hermes - - - - ${cfg.stateDir}/.hermes"
