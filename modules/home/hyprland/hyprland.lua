@@ -37,6 +37,10 @@ hl.config({
     rounding = 12,
   },
 
+  render = {
+    cm_auto_hdr = 0,
+  },
+
 })
 
 -- programs
