@@ -109,7 +109,7 @@ in
       hostname = {
         disabled = false;
         ssh_only = false;
-        format = " ${pill " $hostname ${glyph "f108"} " "$style"}";
+        format = " ${pill " #$hostname " "$style"}";
         style = "bg:overlay fg:gold";
       };
 
