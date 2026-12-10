@@ -119,6 +119,8 @@ in
         dockerSocket.enable = true;
       };
 
+      networking.firewall.interfaces."podman+".allowedUDPPorts = [ 53 ];
+
       services.forgejo-runner.instances.default = {
         enable = true;
         settings = {
