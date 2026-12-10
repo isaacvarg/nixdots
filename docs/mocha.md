@@ -1,6 +1,6 @@
 # NixOS VPS Plan: mocha
 
-Nov 23, 2026 · @Isaac · updated Dec 9, 2026
+Nov 23, 2026 · @Isaac · updated Dec 10, 2026
 
 ## Summary
 
@@ -79,14 +79,14 @@ Recorded from the Ubuntu image on Dec 9, 2026:
 
 ### Status
 
-Updated Dec 9, 2026. To continue in a new session, point Claude at this file.
+Updated Dec 10, 2026. To continue in a new session, point Claude at this file.
 
-- **Done:** steps 1–4. `systems/mocha/` and `nixosConfigurations.mocha` exist, `.sops.yaml` has `&mocha`, `secrets/mocha.yaml` holds `isaac/hashed-password`, and `nixos-rebuild build --flake .#mocha` succeeds.
-- **Next:** step 5, the nixos-anywhere install. mocha is still running Ubuntu.
-- `hardware-configuration.nix` is a hand-written stand-in until step 5 replaces it.
-- `isaac`'s mocha password is in 1Password. The host key's private half is in 1Password as `mocha-sops-host-key`.
+- **Done:** install steps 1–10 and rollout phase 1 (Base). mocha runs NixOS, is on the tailnet with key expiry off, and SSH is reachable only over Tailscale (`ssh isaac@mocha`). Public port 22 is closed.
+- oolong and latte run Tailscale too, through `modules/nixos/tailscale.nix`.
+- **Next:** rollout phase 2, Secrets: Cloudflare API token in `secrets/mocha.yaml` and a gitleaks pre-commit check.
+- `isaac`'s mocha password is in 1Password. The host key's private half is in 1Password as `mocha-sops-host-key`. Local copies in `~/mocha-extra` were removed.
 
-**Resuming in a new session:** before step 5, check that `~/mocha-extra/var/lib/sops-nix/key.txt` exists on the computer running the install. It won't on a new computer, since the key is never committed. If it's missing, have Isaac recreate it from the 1Password item `mocha-sops-host-key` with the commands below, and confirm the printed public key matches before installing. Don't generate a new key: `secrets/mocha.yaml` is encrypted to this one.
+**Reinstalling:** the host key lives on mocha at `/var/lib/sops-nix/key.txt`. To reinstall, restore it from 1Password into `~/mocha-extra` as below, and check it prints `age1gskgr7qhtulmr0wdtq5jfq0tz35jujvrn5wp7nvtgmucayd9hgmqee2j6j`. Don't generate a new key: `secrets/mocha.yaml` is encrypted to this one. Public port 22 is closed, so a reinstall needs it reopened first or has to run from OVH rescue mode.
 
 ```bash
 install -d -m 700 ~/mocha-extra/var/lib/sops-nix
@@ -94,8 +94,6 @@ op read "op://Private/mocha-sops-host-key/password" > ~/mocha-extra/var/lib/sops
 chmod 600 ~/mocha-extra/var/lib/sops-nix/key.txt
 age-keygen -y ~/mocha-extra/var/lib/sops-nix/key.txt
 ```
-
-The last line must print `age1gskgr7qhtulmr0wdtq5jfq0tz35jujvrn5wp7nvtgmucayd9hgmqee2j6j`. That computer also needs an SSH key that can log in as `ubuntu@40.160.153.157`, and its own key must be in `modules/nixos/openssh.nix` to log in as `isaac` afterwards.
 
 ### Install
 
@@ -285,7 +283,7 @@ Hermes's chat gateways (Telegram, Discord, etc.) accept untrusted input, which o
 
 Build in this order, and keep the old VPS running until each piece has moved.
 
-- [ ] **1. Base:** `systems/mocha`, disko, nixos-anywhere, sops host key and `isaac` password, SSH, firewall, Tailscale, zram, gc. Confirm tailnet access, then close public port 22
+- [x] **1. Base:** `systems/mocha`, disko, nixos-anywhere, sops host key and `isaac` password, SSH, firewall, Tailscale, zram, gc. Confirm tailnet access, then close public port 22
 - [ ] **2. Secrets:** Cloudflare token, gitleaks pre-commit
 - [ ] **3. Forgejo:** Postgres, tailnet-only, private HTTPS via DNS-01, LFS on local disk, registry on, registration off
 - [ ] **4. Caddy and static sites:** open 80/443, move static sites over one at a time, then update DNS
