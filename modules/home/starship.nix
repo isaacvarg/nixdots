@@ -41,6 +41,7 @@ in
         "$conda"
         "$python"
         "$time"
+        "$hostname"
         "\n  "
         "[󱞪](fg:iris) "
       ];
@@ -103,6 +104,13 @@ in
         style = "bg:overlay fg:rose";
         time_format = "%I:%M%P";
         use_12hr = true;
+      };
+
+      hostname = {
+        disabled = false;
+        ssh_only = false;
+        format = " ${pill " $hostname ${glyph "f108"} " "$style"}";
+        style = "bg:overlay fg:gold";
       };
 
       username = {
