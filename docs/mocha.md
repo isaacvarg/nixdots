@@ -86,7 +86,10 @@ Updated Dec 10, 2026. To continue in a new session, point Claude at this file.
 - Phase 2 (Secrets) done: Cloudflare DNS token (Zone Read + DNS Edit on `isaacvargas.dev`, limited to mocha's IPs) is in `secrets/mocha.yaml` as `cloudflare/dns-api-token`, and not wired into any service yet. gitleaks runs as a pre-commit hook from `.githooks`, enabled for `~/.nixdots` and `~/nixdots` through `modules/home/git.nix`.
 - Phase 3 (Forgejo) done: `https://git.isaacvargas.dev`, tailnet only. Config in `systems/mocha/forgejo.nix`, `acme.nix` and `caddy.nix`. Cloudflare has grey-cloud `A`/`AAAA` records for `git` pointing at mocha's Tailscale IPs (`100.88.244.27`, `fd7a:115c:a1e0::d63b:f41d`). Caddy binds only those IPs, with `ip_nonlocal_bind` so it can start before Tailscale. Forgejo runs as `git`, admin user is `isaacvarg`, clone URLs are `git@git.isaacvargas.dev:isaacvarg/<repo>.git`.
 - Forgejo's CLI isn't on PATH. Find it with `systemctl cat forgejo | grep -o '/nix/store/[^ ]*/bin/forgejo' | head -1`, then run it as `sudo -u git <path> --work-path /var/lib/forgejo --config /var/lib/forgejo/custom/conf/app.ini ...`.
-- **Next:** rollout phase 4, Caddy and static sites: open 80/443 and move static sites over one at a time.
+- Phase 4 (Caddy and static sites) skipped for now: no sites to move yet. Ports 80/443 stay closed until there is one.
+- Phase 5 (Runner) done: `systems/mocha/runner.nix`. microVM `forgejo-runner` (qemu, 2 vCPU, 4 GB, 30 GB `/var`), Podman, capacity 1, labels `docker` and `ubuntu-latest` on `node:lts-bookworm`, no host label. Token in sops as `forgejo-runner/token`, passed to the VM as a systemd credential; UUID is in the Nix config. VM is on `vm-runner` (`10.77.0.1` host, `10.77.0.2` guest) with NAT out `ens3`. A raw-table guard drops VM traffic to the tailnet, private and link-local ranges and all IPv6, except Forgejo on 443. Tested with a workflow in `runner-test`: internet and Forgejo reachable, mocha SSH and OVH metadata blocked.
+- Runner VM gotcha: match the guest NIC by MAC, not `Type = "ether"`, or networkd grabs Podman's veths and job containers lose network.
+- **Next:** phase 7 (Hermes) or phase 8 (Backups). Phase 6 waits for a client site.
 - `isaac`'s mocha password is in 1Password. The host key's private half is in 1Password as `mocha-sops-host-key`. Local copies in `~/mocha-extra` were removed.
 
 **Reinstalling:** the host key lives on mocha at `/var/lib/sops-nix/key.txt`. To reinstall, restore it from 1Password into `~/mocha-extra` as below, and check it prints `age1gskgr7qhtulmr0wdtq5jfq0tz35jujvrn5wp7nvtgmucayd9hgmqee2j6j`. Don't generate a new key: `secrets/mocha.yaml` is encrypted to this one. Public port 22 is closed, so a reinstall needs it reopened first or has to run from OVH rescue mode.
@@ -290,7 +293,7 @@ Build in this order, and keep the old VPS running until each piece has moved.
 - [x] **2. Secrets:** Cloudflare token, gitleaks pre-commit
 - [x] **3. Forgejo:** Postgres, tailnet-only, private HTTPS via DNS-01, LFS on local disk, registry on, registration off
 - [ ] **4. Caddy and static sites:** open 80/443, move static sites over one at a time, then update DNS
-- [ ] **5. Runner:** `forgejo-runner` in a microVM, one job at a time
+- [x] **5. Runner:** `forgejo-runner` in a microVM, one job at a time
 - [ ] **6. Client Next.js sites:** CI image builds, `quadlet-nix` rootless containers, Caddy routes, then DNS
 - [ ] **7. Hermes:** service as `isaac`, `~/nixdots` clone, remote on the laptop
 - [ ] **8. Backups:** restic to storage off the VPS (deferred)
