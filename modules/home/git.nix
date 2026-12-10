@@ -1,6 +1,8 @@
-{ ... }:
+{ pkgs, ... }:
 
 {
+  home.packages = [ pkgs.gitleaks ];
+
   programs.git = {
     enable = true;
 
@@ -17,5 +19,16 @@
 
       # pull.rebase = false;
     };
+
+    includes = [
+      {
+        condition = "gitdir:~/.nixdots/";
+        contents.core.hooksPath = ".githooks";
+      }
+      {
+        condition = "gitdir:~/nixdots/";
+        contents.core.hooksPath = ".githooks";
+      }
+    ];
   };
 }
