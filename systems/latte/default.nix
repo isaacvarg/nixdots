@@ -10,6 +10,7 @@
       ../../modules/nixos/sops.nix
       ../../modules/nixos/nas.nix
       ../../modules/nixos/todoist.nix
+      ../../modules/nixos/tailscale.nix
       ../../bundles/nixos/entertainment.nix
    ];
 
