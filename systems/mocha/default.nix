@@ -13,7 +13,7 @@
     ../../modules/nixos/openssh.nix
     ../../modules/nixos/tailscale.nix
     ../../modules/nixos/sops.nix
-    ../../modules/nixos/hermes.nix
+    ./hermes.nix
   ];
 
   boot.loader.grub.enable = true;
