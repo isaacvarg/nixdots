@@ -12,6 +12,7 @@
         # the config names so we can ommit the
         # ~/.nixdots#system
         nrs = "sudo nixos-rebuild switch --flake ~/.nixdots";
+        nrs-mocha = "sudo nixos-rebuild switch --flake github:isaacvarg/nixdots#mocha";
         # i swear im not that lazy its muscle memory
         lg = "lazygit";
     };
