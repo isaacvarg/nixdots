@@ -8,6 +8,7 @@
     ./acme.nix
     ./caddy.nix
     ./forgejo.nix
+    ./runner.nix
     ../../bundles/nixos/common.nix
     ../../modules/nixos/openssh.nix
     ../../modules/nixos/tailscale.nix

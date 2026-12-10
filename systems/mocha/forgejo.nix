@@ -42,6 +42,7 @@ in
       service.DISABLE_REGISTRATION = true;
       session.COOKIE_SECURE = true;
       packages.ENABLED = true;
+      actions.ENABLED = true;
     };
   };
 
