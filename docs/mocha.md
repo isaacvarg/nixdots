@@ -86,7 +86,7 @@ Updated Dec 9, 2026. To continue in a new session, point Claude at this file.
 - `hardware-configuration.nix` is a hand-written stand-in until step 5 replaces it.
 - `isaac`'s mocha password is in 1Password. The host key's private half is in 1Password as `mocha-sops-host-key`.
 
-**Resuming on another computer:** pull the repo, then recreate `~/mocha-extra` from 1Password before step 5:
+**Resuming in a new session:** before step 5, check that `~/mocha-extra/var/lib/sops-nix/key.txt` exists on the computer running the install. It won't on a new computer, since the key is never committed. If it's missing, have Isaac recreate it from the 1Password item `mocha-sops-host-key` with the commands below, and confirm the printed public key matches before installing. Don't generate a new key: `secrets/mocha.yaml` is encrypted to this one.
 
 ```bash
 install -d -m 700 ~/mocha-extra/var/lib/sops-nix
@@ -101,7 +101,7 @@ The last line must print `age1gskgr7qhtulmr0wdtq5jfq0tz35jujvrn5wp7nvtgmucayd9hg
 
 The config lives in `systems/mocha/` (`default.nix`, `disk-config.nix`, `network.nix`, `hardware-configuration.nix`). It reuses `modules/nixos/openssh.nix`, `tailscale.nix` and `sops.nix`, but not the server bundle, since that pulls in Docker. Like yerba-mate, `isaac`'s password comes from sops with `users.mutableUsers = false`, so the host key and `secrets/mocha.yaml` must exist before installing.
 
-1. **Host age key.** Generate it on the laptop, so nixos-anywhere can copy it onto mocha during the install:
+1. **Host age key.** Done once already. Don't run this again: on a new computer, restore the key from 1Password as described under "Status". Generate it on the laptop, so nixos-anywhere can copy it onto mocha during the install:
 
    ```bash
    install -d -m 700 ~/mocha-extra/var/lib/sops-nix
