@@ -216,6 +216,7 @@
   # mocha system == vps
   nixosConfigurations.mocha = nixpkgs.lib.nixosSystem {
     system = "x86_64-linux";
+    specialArgs = { inherit hermes-agent; };
 
     modules = [
       ./systems/mocha

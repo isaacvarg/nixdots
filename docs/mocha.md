@@ -243,7 +243,7 @@ Each service is a native NixOS module where one exists. Which network interface 
 
 ## Hermes agent
 
-Hermes runs as `isaac`, like on `latte`. It can read and write files freely, but nothing it writes reaches the running system until I deploy it.
+Hermes runs as `isaac` through `modules/nixos/hermes.nix`, the same module yerba-mate uses. It is a fresh, personal instance, separate from the work instance on yerba-mate, with its own config and chat bot tokens. The Hermes desktop app connects to it over SSH (`isaac@mocha`). It can read and write files freely, but nothing it writes reaches the running system until I deploy it.
 
 |  | Hermes can | Hermes cannot |
 | --- | --- | --- |
