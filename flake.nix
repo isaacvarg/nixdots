@@ -207,5 +207,29 @@
     ];
   };
 
+  # mocha system == vps
+  nixosConfigurations.mocha = nixpkgs.lib.nixosSystem {
+    system = "x86_64-linux";
+
+    modules = [
+      ./systems/mocha
+      disko.nixosModules.disko
+      home-manager.nixosModules.home-manager
+      sops-nix.nixosModules.sops
+      {
+        home-manager.useGlobalPkgs = true;
+        home-manager.useUserPackages = true;
+        home-manager.backupFileExtension = "backup";
+        home-manager.extraSpecialArgs = { inherit lazyvim; };
+
+        home-manager.users.isaac.imports = [
+          ./users/isaac.nix
+          ./bundles/home/common.nix
+          ./bundles/home/server.nix
+        ];
+      }
+    ];
+  };
+
   };
 }
