@@ -84,7 +84,9 @@ Updated Dec 10, 2026. To continue in a new session, point Claude at this file.
 - **Done:** install steps 1–10 and rollout phase 1 (Base). mocha runs NixOS, is on the tailnet with key expiry off, and SSH is reachable only over Tailscale (`ssh isaac@mocha`). Public port 22 is closed.
 - oolong and latte run Tailscale too, through `modules/nixos/tailscale.nix`.
 - Phase 2 (Secrets) done: Cloudflare DNS token (Zone Read + DNS Edit on `isaacvargas.dev`, limited to mocha's IPs) is in `secrets/mocha.yaml` as `cloudflare/dns-api-token`, and not wired into any service yet. gitleaks runs as a pre-commit hook from `.githooks`, enabled for `~/.nixdots` and `~/nixdots` through `modules/home/git.nix`.
-- **Next:** rollout phase 3, Forgejo. Pick its hostname first (e.g. `git.isaacvargas.dev`).
+- Phase 3 (Forgejo) done: `https://git.isaacvargas.dev`, tailnet only. Config in `systems/mocha/forgejo.nix`, `acme.nix` and `caddy.nix`. Cloudflare has grey-cloud `A`/`AAAA` records for `git` pointing at mocha's Tailscale IPs (`100.88.244.27`, `fd7a:115c:a1e0::d63b:f41d`). Caddy binds only those IPs, with `ip_nonlocal_bind` so it can start before Tailscale. Forgejo runs as `git`, admin user is `isaacvarg`, clone URLs are `git@git.isaacvargas.dev:isaacvarg/<repo>.git`.
+- Forgejo's CLI isn't on PATH. Find it with `systemctl cat forgejo | grep -o '/nix/store/[^ ]*/bin/forgejo' | head -1`, then run it as `sudo -u git <path> --work-path /var/lib/forgejo --config /var/lib/forgejo/custom/conf/app.ini ...`.
+- **Next:** rollout phase 4, Caddy and static sites: open 80/443 and move static sites over one at a time.
 - `isaac`'s mocha password is in 1Password. The host key's private half is in 1Password as `mocha-sops-host-key`. Local copies in `~/mocha-extra` were removed.
 
 **Reinstalling:** the host key lives on mocha at `/var/lib/sops-nix/key.txt`. To reinstall, restore it from 1Password into `~/mocha-extra` as below, and check it prints `age1gskgr7qhtulmr0wdtq5jfq0tz35jujvrn5wp7nvtgmucayd9hgmqee2j6j`. Don't generate a new key: `secrets/mocha.yaml` is encrypted to this one. Public port 22 is closed, so a reinstall needs it reopened first or has to run from OVH rescue mode.
@@ -286,7 +288,7 @@ Build in this order, and keep the old VPS running until each piece has moved.
 
 - [x] **1. Base:** `systems/mocha`, disko, nixos-anywhere, sops host key and `isaac` password, SSH, firewall, Tailscale, zram, gc. Confirm tailnet access, then close public port 22
 - [x] **2. Secrets:** Cloudflare token, gitleaks pre-commit
-- [ ] **3. Forgejo:** Postgres, tailnet-only, private HTTPS via DNS-01, LFS on local disk, registry on, registration off
+- [x] **3. Forgejo:** Postgres, tailnet-only, private HTTPS via DNS-01, LFS on local disk, registry on, registration off
 - [ ] **4. Caddy and static sites:** open 80/443, move static sites over one at a time, then update DNS
 - [ ] **5. Runner:** `forgejo-runner` in a microVM, one job at a time
 - [ ] **6. Client Next.js sites:** CI image builds, `quadlet-nix` rootless containers, Caddy routes, then DNS
