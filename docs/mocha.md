@@ -23,7 +23,7 @@ Nov 23, 2026 · @Isaac · updated Dec 10, 2026
 | Arcane | Dropped for now. Possible later for private stacks | See "Later options" |
 | Git forge | Forgejo, private, tailnet-only, LFS on local disk, container registry on | Repos I don't want on public GitHub, plus client images |
 | CI | `forgejo-runner` inside a microVM (`microvm.nix`), one job at a time | `/dev/kvm` exists. A VM boundary protects against malicious npm packages in client builds |
-| Deploys | Laptop → GitHub → `nixos-rebuild switch --flake github:isaacvarg/nixdots#mocha` on mocha | Matches my current workflow. Public repo, so no deploy key |
+| Deploys | Laptop → GitHub → `nixos-rebuild switch --refresh --flake github:isaacvarg/nixdots#mocha` on mocha | Matches my current workflow. Public repo, so no deploy key |
 | Repo visibility | `.nixdots` stays public, client domains included | Layout isn't a secret, and domains are already in certificate transparency logs. Secrets stay sops-encrypted |
 | Hermes | Runs as `isaac`. Sudo needs a password, no push credentials on mocha | A separate user made paths and permissions awkward |
 | Backups | Deferred | Not needed yet. See "Backups" |
@@ -83,7 +83,8 @@ Updated Dec 10, 2026. To continue in a new session, point Claude at this file.
 
 - **Done:** install steps 1–10 and rollout phase 1 (Base). mocha runs NixOS, is on the tailnet with key expiry off, and SSH is reachable only over Tailscale (`ssh isaac@mocha`). Public port 22 is closed.
 - oolong and latte run Tailscale too, through `modules/nixos/tailscale.nix`.
-- **Next:** rollout phase 2, Secrets: Cloudflare API token in `secrets/mocha.yaml` and a gitleaks pre-commit check.
+- Phase 2 (Secrets) done: Cloudflare DNS token (Zone Read + DNS Edit on `isaacvargas.dev`, limited to mocha's IPs) is in `secrets/mocha.yaml` as `cloudflare/dns-api-token`, and not wired into any service yet. gitleaks runs as a pre-commit hook from `.githooks`, enabled for `~/.nixdots` and `~/nixdots` through `modules/home/git.nix`.
+- **Next:** rollout phase 3, Forgejo. Pick its hostname first (e.g. `git.isaacvargas.dev`).
 - `isaac`'s mocha password is in 1Password. The host key's private half is in 1Password as `mocha-sops-host-key`. Local copies in `~/mocha-extra` were removed.
 
 **Reinstalling:** the host key lives on mocha at `/var/lib/sops-nix/key.txt`. To reinstall, restore it from 1Password into `~/mocha-extra` as below, and check it prints `age1gskgr7qhtulmr0wdtq5jfq0tz35jujvrn5wp7nvtgmucayd9hgmqee2j6j`. Don't generate a new key: `secrets/mocha.yaml` is encrypted to this one. Public port 22 is closed, so a reinstall needs it reopened first or has to run from OVH rescue mode.
@@ -150,7 +151,7 @@ The config lives in `systems/mocha/` (`default.nix`, `disk-config.nix`, `network
 9. **Close public port 22.** In `systems/mocha/default.nix` add `services.openssh.openFirewall = lib.mkForce false;` (and `lib` to the function args). Commit it together with the generated `hardware-configuration.nix`, push, then on mocha over the tailnet:
 
    ```bash
-   sudo nixos-rebuild switch --flake github:isaacvarg/nixdots#mocha
+   sudo nixos-rebuild switch --refresh --flake github:isaacvarg/nixdots#mocha
    ```
 
 10. **Clean up** the local copy of the host key: `rm -rf ~/mocha-extra`.
@@ -159,7 +160,7 @@ The config lives in `systems/mocha/` (`default.nix`, `disk-config.nix`, `network
 
 1. Edit the `mocha` host in `.nixdots` on my laptop.
 2. Push to GitHub.
-3. On mocha, over SSH on the tailnet: `sudo nixos-rebuild switch --flake github:isaacvarg/nixdots#mocha`. No checkout needed.
+3. On mocha, over SSH on the tailnet: `sudo nixos-rebuild switch --refresh --flake github:isaacvarg/nixdots#mocha`. No checkout needed. `--refresh` makes Nix fetch the latest commit instead of a cached one up to an hour old.
 4. If something breaks: `nixos-rebuild switch --rollback`, or pick the previous generation at boot from the OVH console.
 
 - **Later:** `system.autoUpgrade` with the same flake ref. Start manual.
@@ -284,7 +285,7 @@ Hermes's chat gateways (Telegram, Discord, etc.) accept untrusted input, which o
 Build in this order, and keep the old VPS running until each piece has moved.
 
 - [x] **1. Base:** `systems/mocha`, disko, nixos-anywhere, sops host key and `isaac` password, SSH, firewall, Tailscale, zram, gc. Confirm tailnet access, then close public port 22
-- [ ] **2. Secrets:** Cloudflare token, gitleaks pre-commit
+- [x] **2. Secrets:** Cloudflare token, gitleaks pre-commit
 - [ ] **3. Forgejo:** Postgres, tailnet-only, private HTTPS via DNS-01, LFS on local disk, registry on, registration off
 - [ ] **4. Caddy and static sites:** open 80/443, move static sites over one at a time, then update DNS
 - [ ] **5. Runner:** `forgejo-runner` in a microVM, one job at a time
