@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 
 {
   imports = [
@@ -14,6 +14,8 @@
   boot.loader.grub.enable = true;
 
   networking.hostName = "mocha";
+
+  services.openssh.openFirewall = lib.mkForce false;
 
   zramSwap.enable = true;
 
