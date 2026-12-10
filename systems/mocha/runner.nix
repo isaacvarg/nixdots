@@ -5,6 +5,7 @@ let
   tap = "vm-runner";
   hostAddress = "10.77.0.1";
   guestAddress = "10.77.0.2";
+  guestMac = "02:00:00:00:77:02";
   forgejoIp4 = "100.88.244.27";
   forgejoIp6 = "fd7a:115c:a1e0::d63b:f41d";
   runnerUuid = "049cebd8-9b2c-4e81-860e-d3a4c6659aa3";
@@ -76,7 +77,7 @@ in
           {
             type = "tap";
             id = tap;
-            mac = "02:00:00:00:77:02";
+            mac = guestMac;
           }
         ];
 
@@ -104,7 +105,7 @@ in
       networking.useDHCP = false;
 
       systemd.network.networks."10-eth" = {
-        matchConfig.Type = "ether";
+        matchConfig.MACAddress = guestMac;
         address = [ "${guestAddress}/24" ];
         gateway = [ hostAddress ];
         dns = [
@@ -112,6 +113,14 @@ in
           "1.0.0.1"
         ];
         networkConfig.IPv6AcceptRA = false;
+      };
+
+      systemd.network.networks."19-podman" = {
+        matchConfig.Name = [
+          "veth*"
+          "podman*"
+        ];
+        linkConfig.Unmanaged = true;
       };
 
       virtualisation.podman = {
