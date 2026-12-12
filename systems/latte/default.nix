@@ -11,6 +11,7 @@
       ../../modules/nixos/nas.nix
       ../../modules/nixos/todoist.nix
       ../../modules/nixos/tailscale.nix
+      ../../modules/nixos/printing.nix
       ../../bundles/nixos/entertainment.nix
    ];
 
