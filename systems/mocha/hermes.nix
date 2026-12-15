@@ -12,13 +12,14 @@
     settings = {
       model = {
         provider = "nous";
-        default = "anthropic/claude-haiku-4.5";
+        default = "openai/gpt-6-luna";
         base_url = "https://inference-api.nousresearch.com/v1";
       };
+      agent.reasoning_effort = "medium";
       fallback_providers = [
         {
           provider = "anthropic";
-          model = "claude-haiku-4-5";
+          model = "anthropic/claude-haiku-5.5";
         }
       ];
     };
