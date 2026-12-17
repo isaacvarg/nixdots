@@ -16,7 +16,10 @@
         # i swear im not that lazy its muscle memory
         lg = "lazygit";
         # pipe output to clippy
-        cc = "| wl-copy"
+        cc = {
+          position = "anywhere";
+          expansion = "| wl-copy";
+        };
     };
 
     shellAliases = {
