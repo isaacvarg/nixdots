@@ -13,6 +13,7 @@
         window-padding-y = 25;
         cursor-style = "block";
         cursor-style-blink = true;
+        confirm-close-surface = false;
       };
   };
 }
