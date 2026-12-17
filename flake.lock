@@ -315,6 +315,22 @@
         "type": "github"
       }
     },
+    "nixpkgs_5": {
+      "locked": {
+        "lastModified": 1796840808,
+        "narHash": "sha256-CiN1yJeCXmymj87irCF6TEvUCqZU7dRwN0C91bQ5t/Y=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "a349d4b3ce421fa2a68b233bf13609665ebf0884",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
     "pyproject-build-systems": {
       "inputs": {
         "nixpkgs": [
@@ -377,7 +393,8 @@
         "nixpkgs": "nixpkgs_4",
         "skwd-wall": "skwd-wall",
         "sops-nix": "sops-nix",
-        "strata": "strata"
+        "strata": "strata",
+        "tomecraft": "tomecraft"
       }
     },
     "skwd-wall": {
@@ -484,6 +501,24 @@
       "original": {
         "owner": "nix-systems",
         "repo": "default",
+        "type": "github"
+      }
+    },
+    "tomecraft": {
+      "inputs": {
+        "nixpkgs": "nixpkgs_5"
+      },
+      "locked": {
+        "lastModified": 1797351670,
+        "narHash": "sha256-uy1Q1XqecjFPUKq4/kB4mDDNc5YLGPxJKBKHznZTLSI=",
+        "owner": "isaacvarg",
+        "repo": "tomecraft",
+        "rev": "2b90a45e811f458df55ce13486ef0c8a52bc8b57",
+        "type": "github"
+      },
+      "original": {
+        "owner": "isaacvarg",
+        "repo": "tomecraft",
         "type": "github"
       }
     },

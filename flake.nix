@@ -44,6 +44,8 @@
 
     hermes-agent.url = "github:NousResearch/hermes-agent";
 
+    tomecraft.url = "github:isaacvarg/tomecraft";
+
     disko = {
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -68,6 +70,7 @@
     skwd-wall,
     sops-nix,
     strata,
+    tomecraft,
     ...
     }: {
 
@@ -88,7 +91,7 @@
           home-manager.useUserPackages = true;
           home-manager.backupFileExtension = "backup";
 	        home-manager.extraSpecialArgs = {
-		        inherit lazyvim llm-agents nix-flatpak strata;
+		        inherit lazyvim llm-agents nix-flatpak strata tomecraft;
 	        };
 
           home-manager.users.isaac = {
@@ -131,7 +134,7 @@
           home-manager.useUserPackages = true;
           home-manager.backupFileExtension = "backup";
 	        home-manager.extraSpecialArgs = {
-		        inherit lazyvim llm-agents nix-flatpak strata;
+		        inherit lazyvim llm-agents nix-flatpak strata tomecraft;
 	        };
 
           home-manager.users.isaac = {
