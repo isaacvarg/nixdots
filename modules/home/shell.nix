@@ -15,6 +15,8 @@
         nrs-mocha = "sudo nixos-rebuild switch --flake github:isaacvarg/nixdots#mocha";
         # i swear im not that lazy its muscle memory
         lg = "lazygit";
+        # pipe output to clippy
+        cc = "| wl-copy"
     };
 
     shellAliases = {
