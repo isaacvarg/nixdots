@@ -13,5 +13,6 @@
     ../../modules/nixos/strata.nix
     ../../modules/nixos/skwd-wall.nix
     ../../modules/nixos/obs.nix
+    ../../modules/nixos/capacities.nix
   ];
 }
