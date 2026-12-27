@@ -1,4 +1,4 @@
 {
   enablePreviewDeploy = false;
-  tailnetIPv4 = 100.120.58.70;
+  tailnetIPv4 = "100.120.58.70";
 }
