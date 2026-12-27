@@ -72,7 +72,11 @@
     strata,
     tomecraft,
     ...
-    }: {
+    }:
+    let
+      cortadoReady = (import ./systems/cortado/settings.nix).tailnetIPv4 != null
+        && builtins.pathExists ./secrets/cortado.yaml;
+    in {
 
     # latte system == home computer
     nixosConfigurations.latte = nixpkgs.lib.nixosSystem {
@@ -214,6 +218,16 @@
         ];
       }
     ];
+  };
+
+  nixosConfigurations.cortado-bootstrap = nixpkgs.lib.nixosSystem {
+    system = "x86_64-linux";
+    modules = [ ./systems/cortado/bootstrap.nix ];
+  };
+
+  nixosConfigurations.${if cortadoReady then "cortado" else null} = nixpkgs.lib.nixosSystem {
+    system = "x86_64-linux";
+    modules = [ ./systems/cortado sops-nix.nixosModules.sops ];
   };
 
   # mocha system == vps
